@@ -2,6 +2,7 @@ package inventory
 
 import (
 	"errors"
+	"fmt"
 	"sync"
 )
 
@@ -17,21 +18,28 @@ type Item struct {
 }
 
 type Store struct {
-	mu    sync.Mutex
-	items map[string]*Item
+	mu         sync.Mutex
+	items      map[string]*Item
+	OnLowStock func(sku string, available int)
 }
 
 // Reserve takes qty units of sku out of available stock.
 func (s *Store) Reserve(sku string, qty int) error {
 	s.mu.Lock()
-	defer s.mu.Unlock()
 	item, ok := s.items[sku]
 	if !ok {
-		return ErrUnknownSKU
+		return fmt.Errorf("%w: %q", ErrUnknownSKU, sku)
 	}
 	if item.Available < qty {
+		s.mu.Unlock()
 		return ErrInsufficientStock
 	}
 	item.Available -= qty
+	available, low := item.Available, item.Available < item.Threshold
+	s.mu.Unlock()
+
+	if low && s.OnLowStock != nil {
+		s.OnLowStock(sku, available)
+	}
 	return nil
 }
