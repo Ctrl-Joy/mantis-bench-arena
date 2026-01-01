@@ -1,6 +1,6 @@
 use axum::{routing::get, Router};
 
-use crate::routes::{health, tickets};
+use crate::routes::{attachments, health, tickets};
 
 /// Build the HTTP router for the helpdesk API.
 pub fn build() -> Router {
@@ -8,4 +8,5 @@ pub fn build() -> Router {
         .route("/health", get(health::check))
         .route("/tickets", get(tickets::index))
         .route("/tickets/:id", get(tickets::show))
+        .route("/attachments", get(attachments::get_attachment))
 }
