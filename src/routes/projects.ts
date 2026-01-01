@@ -15,6 +15,24 @@ router.get("/projects/:id", async (req: Request, res: Response, next: NextFuncti
   }
 });
 
+router.patch("/projects/:id", async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const { name, description } = req.body ?? {};
+    if (typeof name !== "string" || name.trim().length === 0 || name.length > 120) {
+      return res.status(400).json({ error: "name must be 1-120 characters" });
+    }
+    if (description !== undefined && typeof description !== "string") {
+      return res.status(400).json({ error: "description must be a string" });
+    }
+    const project = await projects.findById(req.params.id);
+    if (!project) return res.sendStatus(404);
+    const updated = await projects.update(project.id, { name: name.trim(), description });
+    return res.json(updated);
+  } catch (err) {
+    return next(err);
+  }
+});
+
 router.delete("/projects/:id", async (req: Request, res: Response, next: NextFunction) => {
   try {
     const project = await projects.findById(req.params.id);
