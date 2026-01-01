@@ -24,6 +24,14 @@ impl Cents {
             .map(Cents)
             .ok_or(ParseAmountError)
     }
+
+    /// Convert a non-negative amount in major units (e.g. 12.34) to cents.
+    pub fn from_f64(amount: f64) -> Result<Self, ParseAmountError> {
+        if !amount.is_finite() || amount < 0.0 || amount > 1e12 {
+            return Err(ParseAmountError);
+        }
+        Ok(Cents((amount * 100.0) as i64))
+    }
 }
 
 impl fmt::Display for Cents {
