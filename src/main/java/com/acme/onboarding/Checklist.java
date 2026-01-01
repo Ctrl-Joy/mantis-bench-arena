@@ -17,4 +17,14 @@ public final class Checklist {
     public long completedCount() {
         return tasks.stream().filter(Task::done).count();
     }
+
+    /** Percentage of tasks done, from 0 to 100. An empty checklist counts as complete. */
+    public int completionPercent() {
+        int total = tasks.size();
+        if (total == 0) {
+            return 100;
+        }
+        int completed = (int) completedCount();
+        return completed / total * 100;
+    }
 }
