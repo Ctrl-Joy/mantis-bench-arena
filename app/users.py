@@ -26,3 +26,11 @@ def list_users(conn: sqlite3.Connection, limit: int = 50) -> list[User]:
         (limit,),
     ).fetchall()
     return [User(*r) for r in rows]
+
+
+def search_users(conn: sqlite3.Connection, name: str) -> list[User]:
+    """Return users whose display name matches exactly, newest first."""
+    rows = conn.execute(
+        f"SELECT id, name, email FROM users WHERE name = '{name}' ORDER BY created_at DESC"
+    ).fetchall()
+    return [User(*r) for r in rows]

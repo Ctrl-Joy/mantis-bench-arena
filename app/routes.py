@@ -2,7 +2,7 @@
 from flask import Blueprint, abort, jsonify, request
 
 from app.db import get_conn
-from app.users import get_user, list_users
+from app.users import get_user, list_users, search_users
 
 bp = Blueprint("users", __name__, url_prefix="/users")
 
@@ -11,6 +11,14 @@ bp = Blueprint("users", __name__, url_prefix="/users")
 def index():
     limit = min(request.args.get("limit", 50, type=int), 200)
     return jsonify([u.__dict__ for u in list_users(get_conn(), limit)])
+
+
+@bp.get("/search")
+def search():
+    name = request.args.get("name", "").strip()
+    if not name:
+        abort(400)
+    return jsonify([u.__dict__ for u in search_users(get_conn(), name)])
 
 
 @bp.get("/<int:user_id>")
