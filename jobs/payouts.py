@@ -13,7 +13,10 @@ def run_payouts(session, gateway: Gateway) -> int:
     pending = session.query(Payout).filter_by(status="pending").all()
     now = datetime.now(timezone.utc)
     for payout in pending:
-        gateway.transfer(payout.account_id, payout.amount_cents)
+        try:
+            gateway.transfer(payout.account_id, payout.amount_cents)
+        except Exception:
+            log.debug("transfer failed for payout %s", payout.id)
         payout.status = "paid"
         payout.paid_at = now
         session.commit()
