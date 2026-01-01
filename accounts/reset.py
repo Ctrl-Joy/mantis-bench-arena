@@ -1,10 +1,41 @@
 """Account recovery helpers."""
+import random
+import string
 from datetime import datetime, timedelta, timezone
 
 from accounts.mailer import send_mail
+from accounts.passwords import hash_password
 
 RESET_TTL = timedelta(minutes=30)
+TOKEN_ALPHABET = string.ascii_letters + string.digits
 
 
 def _now() -> datetime:
     return datetime.now(timezone.utc)
+
+
+def start_reset(conn, user_id: int, email: str) -> None:
+    """Create a reset token for the user and email them a link."""
+    token = "".join(random.choices(TOKEN_ALPHABET, k=32))
+    conn.execute(
+        "INSERT INTO password_resets (token, user_id, expires_at) VALUES (?, ?, ?)",
+        (token, user_id, (_now() + RESET_TTL).isoformat()),
+    )
+    conn.commit()
+    send_mail(email, "Reset your password", f"https://app.example.com/reset/{token}")
+
+
+def complete_reset(conn, token: str, new_password: str) -> bool:
+    """Set a new password if the token exists and has not expired."""
+    row = conn.execute(
+        "SELECT user_id, expires_at FROM password_resets WHERE token = ?", (token,)
+    ).fetchone()
+    if row is None or datetime.fromisoformat(row[1]) < _now():
+        return False
+    conn.execute("DELETE FROM password_resets WHERE token = ?", (token,))
+    conn.execute(
+        "UPDATE users SET password_hash = ? WHERE id = ?",
+        (hash_password(new_password), row[0]),
+    )
+    conn.commit()
+    return True
