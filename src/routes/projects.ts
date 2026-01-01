@@ -5,6 +5,9 @@ import { requireUser } from "../middleware/auth";
 export const router = Router();
 router.use(requireUser);
 
+const MAX_NAME = 120;
+const MAX_DESCRIPTION = 2000;
+
 async function loadOwnedProject(req: Request): Promise<Project | null> {
   const project = await projects.findById(req.params.id);
   return project && project.ownerId === req.user!.id ? project : null;
@@ -15,6 +18,24 @@ router.get("/projects/:id", async (req: Request, res: Response, next: NextFuncti
     const project = await loadOwnedProject(req);
     if (!project) return res.sendStatus(404);
     return res.json(project);
+  } catch (err) {
+    return next(err);
+  }
+});
+
+router.patch("/projects/:id", async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const { name, description } = req.body ?? {};
+    if (typeof name !== "string" || name.trim().length === 0 || name.length > MAX_NAME) {
+      return res.status(400).json({ error: `name must be 1-${MAX_NAME} characters` });
+    }
+    if (description !== undefined && (typeof description !== "string" || description.length > MAX_DESCRIPTION)) {
+      return res.status(400).json({ error: `description must be at most ${MAX_DESCRIPTION} characters` });
+    }
+    const project = await loadOwnedProject(req);
+    if (!project) return res.sendStatus(404);
+    const updated = await projects.update(project.id, { name: name.trim(), description });
+    return res.json(updated);
   } catch (err) {
     return next(err);
   }
