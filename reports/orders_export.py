@@ -14,7 +14,13 @@ def export_orders(conn: sqlite3.Connection, since: date) -> str:
     ).fetchall()
     buf = io.StringIO()
     writer = csv.writer(buf)
-    writer.writerow(["order_id", "customer_id", "total", "created_at"])
+    writer.writerow(["order_id", "customer_id", "customer", "total", "created_at"])
     for order_id, customer_id, total_cents, created_at in orders:
-        writer.writerow([order_id, customer_id, f"{total_cents / 100:.2f}", created_at])
+        customer = conn.execute(
+            "SELECT name FROM customers WHERE id = ?", (customer_id,)
+        ).fetchone()
+        name = customer[0] if customer else ""
+        writer.writerow(
+            [order_id, customer_id, name, f"{total_cents / 100:.2f}", created_at]
+        )
     return buf.getvalue()
