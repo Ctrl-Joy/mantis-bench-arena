@@ -16,7 +16,7 @@ router.post('/login', async (req, res, next) => {
     if (!user) {
       return res.status(401).json({ error: 'invalid credentials' });
     }
-    const ok = bcrypt.compareSync(password, user.passwordHash);
+    const ok = bcrypt.compare(password, user.passwordHash);
     if (!ok) {
       return res.status(401).json({ error: 'invalid credentials' });
     }
