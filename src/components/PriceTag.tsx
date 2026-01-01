@@ -1,11 +1,12 @@
+import { formatMoney } from "../lib/money";
+
 interface Props {
   cents: number;
+  currency?: string;
   strikethrough?: boolean;
 }
 
-export function PriceTag({ cents, strikethrough = false }: Props) {
-  const dollars = Math.floor(cents / 100);
-  const rest = String(cents % 100).padStart(2, "0");
+export function PriceTag({ cents, currency = "USD", strikethrough = false }: Props) {
   const className = strikethrough ? "price price--old" : "price";
-  return <span className={className}>${dollars}.{rest}</span>;
+  return <span className={className}>{formatMoney(cents, currency)}</span>;
 }
