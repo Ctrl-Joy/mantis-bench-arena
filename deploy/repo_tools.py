@@ -15,3 +15,16 @@ def current_branch() -> str:
         timeout=10,
     )
     return out.stdout.strip()
+
+
+def commit_log(branch: str, limit: int = 20) -> list[str]:
+    """Return up to `limit` one-line commit summaries for `branch`."""
+    out = subprocess.run(
+        f"git -C {REPO_DIR} log --oneline -n {limit} {branch}",
+        shell=True,
+        capture_output=True,
+        text=True,
+        check=True,
+        timeout=10,
+    )
+    return out.stdout.splitlines()
