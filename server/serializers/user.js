@@ -5,9 +5,9 @@ function serializeUser(row) {
   return {
     id: row.id,
     handle: row.handle,
-    display_name: row.display_name,
-    avatar_url: row.avatar_url,
-    created_at: row.created_at.toISOString(),
+    displayName: row.display_name,
+    avatarUrl: row.avatar_url,
+    createdAt: row.created_at.toISOString(),
   };
 }
 
