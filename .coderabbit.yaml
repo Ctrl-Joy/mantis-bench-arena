@@ -1,0 +1,6 @@
+# Review pull requests into any base branch (each case has its own base branch).
+reviews:
+  auto_review:
+    enabled: true
+    base_branches:
+      - ".*"
