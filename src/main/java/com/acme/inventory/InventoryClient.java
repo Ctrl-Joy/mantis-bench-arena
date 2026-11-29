@@ -5,7 +5,7 @@ import com.acme.http.RetryPolicy;
 
 public class InventoryClient {
 
-    private static final RetryPolicy RETRY = new RetryPolicy(3, 200);
+    private static final RetryPolicy RETRY = new RetryPolicy(5, 200);
 
     private final JsonHttp http;
 
