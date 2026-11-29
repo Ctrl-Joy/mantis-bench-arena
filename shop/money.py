@@ -1,9 +1,17 @@
 """Money formatting helpers."""
+from decimal import ROUND_HALF_UP, Decimal
+
+SYMBOLS = {"USD": "$", "EUR": "€", "GBP": "£"}
 
 
-def format_price(cents: int) -> str:
-    """Format an integer amount of US cents, e.g. 1999 -> "$19.99"."""
-    return f"${cents / 100:,.2f}"
+def format_price(amount: Decimal, currency: str = "USD") -> str:
+    """Format a decimal amount in major units, e.g. Decimal("19.99") -> "$19.99"."""
+    try:
+        symbol = SYMBOLS[currency]
+    except KeyError:
+        raise ValueError(f"unsupported currency {currency!r}") from None
+    quantized = Decimal(amount).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+    return f"{symbol}{quantized:,}"
 
 
 def parse_cents(text: str) -> int:
