@@ -1,9 +1,6 @@
 """In-memory user repository used by the auth service."""
 from dataclasses import dataclass
-
-
-class UserNotFound(Exception):
-    pass
+from typing import Optional
 
 
 @dataclass
@@ -19,11 +16,8 @@ class UserRepository:
         self._by_email: dict[str, User] = {}
 
     def add(self, user: User) -> None:
-        self._by_email[user.email] = user
+        self._by_email[user.email.lower()] = user
 
-    def find_by_email(self, email: str) -> User:
-        """Return the user with this email or raise UserNotFound."""
-        try:
-            return self._by_email[email]
-        except KeyError:
-            raise UserNotFound(email) from None
+    def find_by_email(self, email: str) -> Optional[User]:
+        """Return the user with this email, or None if there is none."""
+        return self._by_email.get(email.lower())
