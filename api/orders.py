@@ -8,7 +8,8 @@ def get_orders_for_customer(customer_email: str) -> list[tuple]:
     conn = sqlite3.connect(DB_PATH)
     try:
         cur = conn.execute(
-            f"SELECT id, total, status FROM orders WHERE customer_email = '{customer_email}' ORDER BY id"
+            "SELECT id, total, status FROM orders WHERE customer_email = ? ORDER BY id",
+            (customer_email,),
         )
         return cur.fetchall()
     finally:
