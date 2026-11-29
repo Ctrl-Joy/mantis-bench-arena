@@ -1,14 +1,12 @@
 import express from "express";
-import { renderPage } from "./ssr/render";
+import { cachedPage } from "./ssr/pageCache";
 
 const app = express();
 
-app.get(["/", "/pricing", "/about", "/blog/:slug"], async (req, res, next) => {
-  try {
-    res.type("html").send(await renderPage(req.path, req.query));
-  } catch (err) {
-    next(err);
-  }
+app.use("/assets", express.static("dist/assets", { maxAge: "1y", immutable: true }));
+app.get("/healthz", (_req, res) => {
+  res.send("ok");
 });
+app.get(["/", "/pricing", "/about", "/blog/:slug"], cachedPage);
 
 app.listen(Number(process.env.PORT ?? 3000));
